@@ -1,0 +1,8 @@
+LED1 update only (version 1.0.0.(20)) - copy these files over the existing broker (/home/alice/broker):
+  broker/run.py          CHANGED  heartbeat_worker added (touches /run/cabinet-heartbeat every second)
+  broker/led/            NEW      led_controller.py, led-controller.service, install_led.sh, check_led.sh, remove_led.sh, README_LED.txt
+  broker/README.txt      CHANGED  one line added (optional)
+Nothing else in the broker changed.
+Steps (overlay OFF): copy the files, then:  cd /home/alice/broker/led && sudo ./install_led.sh && sudo ./check_led.sh
+Then restart the application so run.py loads the heartbeat:  sudo systemctl restart send
+Then enable the overlay again.

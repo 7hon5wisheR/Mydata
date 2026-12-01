@@ -1,0 +1,9 @@
+Langkahnya (overlay mati): salin run.py dan folder led/ ke /home/alice/broker, lalu jalankan:
+
+cd /home/alice/broker/led
+sudo ./install_led.sh
+sudo ./check_led.sh
+sudo systemctl restart send
+sudo systemctl restart send.service
+
+Restart send perlu supaya run.py yang baru, dengan heartbeat, dimuat. Setelah itu aktifkan overlay lagi.

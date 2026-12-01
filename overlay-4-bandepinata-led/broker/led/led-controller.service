@@ -1,0 +1,23 @@
+# Version 1.0.0.(20) - led | Author: Saifuddin | Created 12-02-2026
+[Unit]
+Description=Cabinet LED1 controller
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStartPre=/bin/sh -c 'touch /run/cabinet-heartbeat && chown @OWNER@:@OWNER@ /run/cabinet-heartbeat'
+ExecStart=/usr/bin/python3 @BROKER_DIR@/led/led_controller.py
+Environment=REQUIRE_HEARTBEAT=1
+Environment=CABINET_UNIT=send.service
+# Door polarity per the LED1 guide: 0 = LOW means open (library/door.py reads 1 = open; set 1 if the wiring is active HIGH).
+Environment=LED_DOOR_OPEN_LEVEL=0
+Restart=always
+RestartSec=1s
+WatchdogSec=5s
+TimeoutStartSec=10s
+TimeoutStopSec=3s
+NotifyAccess=main
+
+[Install]
+WantedBy=multi-user.target
