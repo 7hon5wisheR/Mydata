@@ -1,0 +1,6 @@
+ip service
+cronjob
+watchdog
+radarscancontrol
+lightlockcontrol
+switchstatus
