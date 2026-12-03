@@ -1,0 +1,14 @@
+LED1 - LATEST PACKAGE - Version 1.0.0.(22) - 12-02-2026 - Author: Saifuddin
+Everything is built from LED1_Controller_Guide.pdf and the original broker-16-3-ruangbande.zip. Download this one file; nothing else is needed.
+
+  broker/        the FULL broker (original + LED1). Copy this over /home/alice/broker.
+                 LED1 is in broker/led/ (its guides and images are also in broker/led/docs/).
+  update_only/   ONLY the files that changed or are new (run.py, README.txt, led/) + UPDATE.txt. Use it if the broker is already installed.
+  Guides/        LED1_Install_Guide_ID.pdf (Indonesian), LED1_Install_Guide_EN.pdf (English): install steps for Overlay2 (skip if done) and LED1.
+  Images/        RGB_LED_Indicator_UHF_Cabinet_Status.png (color table), RGB_LED_Indicator_Acceptance_Tests.png (10 acceptance tests).
+  CHANGES.txt    exactly what changed vs the original broker, what matches the PDF, what was added, what is untested.
+
+INSTALL ORDER (details in Guides/ and broker/led/README_LED.txt)
+  A) Overlay2: SKIP if already installed (check: cd ~/broker/overlay2 && sudo bash ./check_overlay2.sh -> RESULT: ALL OK)
+  B) LED1 (overlay OFF): copy run.py and led/ -> check SPI0 -> cd ~/broker/led && sudo ./install_led.sh -> sudo systemctl restart send
+     -> sudo ./check_led.sh -> enable the overlay again.

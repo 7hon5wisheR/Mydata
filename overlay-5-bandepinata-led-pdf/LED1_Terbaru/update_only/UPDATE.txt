@@ -1,0 +1,9 @@
+LED1 update only (version 1.0.0.(22)) - built from the LED1 Controller Guide. Copy over /home/alice/broker:
+  broker/run.py          CHANGED  main loop touches /run/cabinet-heartbeat about once per second
+  broker/README.txt      CHANGED  one line added (optional)
+  broker/led/            NEW      led_controller.py, led-controller.service, install_led.sh, check_led.sh, remove_led.sh, README_LED.txt,
+                                  docs/ (install guides EN/ID, color table and acceptance-test images, CHANGES.txt)
+Nothing else in the broker changed.
+Steps: see led/README_LED.txt (A = Overlay2 install, skip if already done; B = LED1 install with the overlay OFF).
+Short version (overlay OFF): copy the files, check SPI0, cd /home/alice/broker/led && sudo ./install_led.sh && sudo systemctl restart send && sudo ./check_led.sh
+Then enable the overlay again.
