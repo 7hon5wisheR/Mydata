@@ -1,0 +1,55 @@
+
+
+Bagian A – Overlay2 (lewati kalau sudah terpasang)
+
+Cek dulu:
+cd ~/broker/overlay2
+sudo bash ./check_overlay2.sh
+-------------------------------
+Kalau muncul RESULT: ALL OK, lewati Bagian A, langsung ke Bagian B.
+Kalau belum, jalankan:
+------------------------------
+cd ~/broker/overlay2
+sudo bash ./install_all.sh
+------------------------------
+
+Pi reboot 2 kali sendiri. Setelah reboot, jalankan perintah yang sama lagi sampai muncul RESULT: ALL OK.
+
+Bagian B – Instal LED1 (overlay harus OFF)
+
+Matikan overlay: tombol di :8082, atau
+sudo raspi-config nonint do_overlayfs 1
+sudo reboot
+
+Salin run.py dan folder led/ ke /home/alice/broker.
+Cek SPI0 (GPIO 8 dan 7 dipakai LED):
+===========================
+grep -i spi /boot/firmware/config.txt
+ls /dev/spidev*
+=============================
+
+Tanpa output atau "No such file" berarti SPI0 mati, lewati. Kalau aktif:
+sudo raspi-config nonint do_spi 1
+sudo reboot
+
+install:
+=================================
+cd /home/alice/broker/led
+sudo ./install_led.sh
+=================================
+Muat heartbeat dan cek:
+
+sudo systemctl restart send
+sudo ./check_led.sh
+==============================
+
+Hasilnya harus RESULT: ALL OK.
+6. Aktifkan overlay lagi: tombol di :8082, atau
+
+sudo raspi-config nonint do_overlayfs 0
+
+===============================================
+
+Lalu jalankan sudo ./check_led.sh sekali lagi.
+
+Log: journalctl -u led-controller -f. Uninstall (overlay OFF): sudo ./remove_led.sh.

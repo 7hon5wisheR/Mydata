@@ -1,0 +1,14 @@
+LED2 - LATEST PACKAGE - Version 1.0.0.(23) - 12-04-2026 - Author: Saifuddin
+This is zip 2: the LED program is adjusted to the pin levels this broker really uses (GPIO23 LOW = scan, GPIO17 HIGH = door open).
+Zip 1 (LED1_Terbaru.zip) is the LED1 Controller Guide as written. See CHANGES.txt for the exact difference (two lines).
+
+  broker/        the FULL broker (original + LED). Copy this over /home/alice/broker. LED is in broker/led/ (docs also in broker/led/docs/).
+  update_only/   ONLY the files that changed or are new (run.py, README.txt, led/).
+  Guides/        Guide_to_LED_Service_on_Raspberry_ID.pdf (Indonesian), _EN.pdf (English) - Mobile Aspects format, version 1.0.0(2), 04 December 2026.
+  Images/        RGB_LED_Indicator_UHF_Cabinet_Status.png (color table), RGB_LED_Indicator_Acceptance_Tests.png (10 acceptance tests).
+  CHANGES.txt    what changed vs the original broker and vs zip 1, what is untested.
+
+INSTALL ORDER (details in Guides/ and broker/led/README_LED.txt)
+  A) Overlay2: SKIP if already installed (check: cd ~/broker/overlay2 && sudo bash ./check_overlay2.sh -> RESULT: ALL OK)
+  B) LED (overlay OFF): copy run.py and led/ -> check SPI0 -> cd ~/broker/led && sudo ./install_led.sh -> sudo systemctl restart send
+     -> sudo ./check_led.sh -> enable the overlay again.

@@ -1,0 +1,52 @@
+LED1 package - Version 1.0.0.(22) - 12-02-2026 - Author: Saifuddin
+Built from LED1_Controller_Guide.pdf (December 2026) and the original broker-16-3-ruangbande.zip.
+
+CONTENTS (all inside this broker, folder led/)
+  led/led_controller.py, led/led-controller.service   the LED1 program and unit
+  led/install_led.sh, check_led.sh, remove_led.sh     install / check / remove
+  led/README_LED.txt                                  install steps: A = Overlay2 (skip if already done), B = LED1
+  led/docs/LED1_Install_Guide_ID.pdf, _EN.pdf         install guides (Indonesian, English): Overlay2 + LED1
+  led/docs/RGB_LED_Indicator_UHF_Cabinet_Status.png   color table (Pak Rahim style, PDF data)
+  led/docs/RGB_LED_Indicator_Acceptance_Tests.png     the 10 acceptance tests
+  led/docs/CHANGES.txt                                this file
+
+WHAT CHANGED vs the original broker (full file comparison)
+  Files orig/broker/README.txt and new/broker/README.txt differ
+  Only in new/broker: led
+  Files orig/broker/run.py and new/broker/run.py differ
+  Every other file is byte-identical to the original (overlay2/, library/, send.py, apps.py, ...).
+
+  run.py - complete change:
+    9a10
+    > from pathlib import Path
+    277c278,284
+    <         time.sleep(60)
+    ---
+    >         # LED1 guide (section 3): heartbeat for led/led_controller.py, about once per second.
+    >         # try/except only so a missing /run/cabinet-heartbeat (LED1 not installed) cannot stop run.py.
+    >         try:
+    >             Path('/run/cabinet-heartbeat').touch()
+    >         except Exception:
+    >             pass
+    >         time.sleep(1)
+  README.txt - one line added at the end (pointer to led/).
+
+MATCHES THE PDF (verified by comparison)
+  led/led_controller.py   = PDF section 6 program, identical except the added header comment
+  led/led-controller.service = PDF section 7 unit, identical except the added header comment
+  led/install_led.sh      = runs PDF section 8 steps (apt python3-systemd, command -v pinctrl, mkdir /opt/cabinet,
+                            install -m 644 x2, daemon-reload, enable --now, status)
+  Pins, priority table, health (heartbeat file < 5 s), 10 acceptance tests: as in the PDF
+
+NOT IN THE PDF - added only because this broker needs it
+  1. /etc/tmpfiles.d/cabinet-heartbeat.conf (made by install_led.sh): pre-creates /run/cabinet-heartbeat owned by the application
+     user, because /run belongs to root and send.service runs as alice. The PDF allows pre-creating the file with the right owner.
+  2. try/except around the heartbeat touch in run.py, so a cabinet without LED1 installed cannot stop run.py.
+  3. install_led.sh refuses to run when the overlay is ON, when SPI0 is enabled (unless --force), or when run.py has no heartbeat.
+  4. check_led.sh and remove_led.sh (helpers), README_LED.txt, and the file headers.
+  No LED logic, MQTT/service checks or settings were added to the program or the unit.
+
+NOT TESTED ON REAL HARDWARE
+  The program was run only with a fake pinctrl and a fake systemd module (truth table, heartbeat expire/resume).
+  Not tested: install_led.sh on a Pi, kill/SIGSTOP recovery, the 500 ms dwell with rapid changes, real GPIO levels.
+  Door polarity: the PDF says BCM17 LOW = open; library/door.py in this broker reads HIGH = open (unchanged).

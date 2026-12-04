@@ -1,0 +1,42 @@
+LED2 package - Version 1.0.0.(23) - 12-04-2026 - Author: Saifuddin
+Same as LED1_Terbaru.zip (zip 1) except that the LED program reads the pins with the levels this broker really uses.
+Guide PDFs: Guide_to_LED_Service_on_Raspberry_EN.pdf / _ID.pdf, Document Version 1.0.0(2), 04 December 2026 (zip 1 has 1.0.0(1)).
+
+WHY THERE ARE TWO ZIPS
+  zip 1 (LED1_Terbaru.zip)  = the LED1 Controller Guide as written (GPIO23 HIGH = scan, GPIO17 LOW = door open).
+  zip 2 (LED2_Terbaru.zip)  = adjusted to the broker code. Use this one on the cabinets.
+  Checked in the broker code (not measured on hardware):
+    GPIO23  library/startstops.py: GPIO.output(SHUTDOWN_GPIO, LOW) "Reader enabled" at scan start, HIGH "Reader disabled" at the end;
+            run.py sets it HIGH at startup.  => LOW = scanning, HIGH = idle.   (guide: HIGH = scan)  -> differs
+    GPIO17  library/door.py: Open if GPIO.input == 1.                             => HIGH = door open. (guide: LOW = open)  -> differs
+    GPIO24  library/lock1.py: _unlock_hw() = HIGH.                                => HIGH = unlock.     (guide: HIGH)       -> same
+  With zip 1 on this broker the LED would be BLUE at rest (idle GPIO23 = HIGH is read as "scanning").
+
+THE ONLY CODE DIFFERENCE BETWEEN ZIP 1 AND ZIP 2  (led/led_controller.py, inside main())
+    70a71,72
+    >         scan = not scan   # BROKER: GPIO23 is the reader SHUTDOWN pin: LOW = reader enabled (scanning), HIGH = idle
+    >         door = not door   # BROKER: GPIO17 HIGH = door open (door.py); choose_color() expects door = 1 when CLOSED
+  Everything else in led_controller.py and led-controller.service is the guide's code/unit as written (headers differ).
+  Other files: version 1.0.0.(22) -> (23) and the pin tables in README_LED.txt and the guide PDFs.
+
+WHAT CHANGED vs the original broker (full file comparison)
+  changed: README.txt
+  new:     led
+  changed: run.py
+  Every other file is byte-identical to the original (overlay2/, library/, send.py, apps.py, ...).
+  run.py: added "from pathlib import Path"; main loop: touch /run/cabinet-heartbeat then sleep(1) (was sleep(60)), in try/except.
+  README.txt: one line added (pointer to led/).
+
+NOT IN THE GUIDE - added only because this broker needs it
+  1. The two "# BROKER:" lines (above).
+  2. /etc/tmpfiles.d/cabinet-heartbeat.conf (install_led.sh): pre-creates /run/cabinet-heartbeat for the application user.
+  3. try/except around the heartbeat touch in run.py.
+  4. install_led.sh refuses to run with the overlay ON, with SPI0 enabled (unless --force), or when run.py has no heartbeat.
+  5. check_led.sh, remove_led.sh, README_LED.txt, file headers.
+
+TESTED / NOT TESTED
+  Tested in simulation only (fake pinctrl + fake systemd, broker pin levels): idle WHITE, scan BLUE, door open YELLOW, unlock GREEN,
+  scan with door open BLUE, heartbeat stale RED, heartbeat back WHITE.
+  NOT tested: install_led.sh on a Pi, real GPIO levels (run: pinctrl get 23 / 17 / 24 at rest, during a scan, door open),
+  kill/SIGSTOP recovery, the 500 ms dwell with rapid changes.
+  reader.py power_cycle_reader() drives GPIO23 HIGH for about 1.5 s during a scan retry: the LED can briefly show the idle color.

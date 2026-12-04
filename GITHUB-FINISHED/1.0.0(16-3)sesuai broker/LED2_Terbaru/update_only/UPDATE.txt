@@ -1,0 +1,9 @@
+LED2 update only (version 1.0.0.(23)) - LED adjusted to this broker's pin levels (GPIO23 LOW = scan, GPIO17 HIGH = door open). Copy over /home/alice/broker:
+  broker/run.py          CHANGED  main loop touches /run/cabinet-heartbeat every second
+  broker/README.txt      CHANGED  one line added (optional)
+  broker/led/            NEW      led_controller.py + led-controller.service, install_led.sh, check_led.sh, remove_led.sh, README_LED.txt,
+                                  docs/ (install guides EN/ID, color table and acceptance-test images, CHANGES.txt)
+Nothing else in the broker changed. If LED1_Terbaru.zip (zip 1) was already installed: sudo ./install_led.sh again (overlay OFF) replaces /opt/cabinet/led_controller.py.
+Steps: see led/README_LED.txt (A = Overlay2 install, skip if already done; B = LED install with the overlay OFF).
+Short version (overlay OFF): copy the files, check SPI0, cd /home/alice/broker/led && sudo ./install_led.sh && sudo systemctl restart send && sudo ./check_led.sh
+Then enable the overlay again.
