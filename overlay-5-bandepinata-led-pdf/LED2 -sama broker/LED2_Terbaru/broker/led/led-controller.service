@@ -1,0 +1,28 @@
+# =====================================================================================================================================
+#      LED
+#      Name                       : LED1 SERVICE UNIT
+#      Version                    : 1.0.0.(23) 
+#      Date Created               : 12-02-2026
+#      Updated                    : 12-04-2026
+#      Author                     : Saifuddin
+#      Notes                      : systemd unit of the LED1 Controller Guide (section 7), used as written. Installed to /etc/systemd/system/.
+# ======================================================================================================================================
+[Unit]
+Description=Cabinet LED1 controller
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/python3 /opt/cabinet/led_controller.py
+Environment=REQUIRE_HEARTBEAT=1
+# Environment=CABINET_UNIT=cabinet.service
+Restart=always
+RestartSec=1s
+WatchdogSec=5s
+TimeoutStartSec=10s
+TimeoutStopSec=3s
+NotifyAccess=main
+
+[Install]
+WantedBy=multi-user.target
